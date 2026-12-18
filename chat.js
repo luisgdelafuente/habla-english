@@ -2,13 +2,12 @@ async function openChat() {
   dialog.innerHTML = `<div class="row"><h2>Conversación libre</h2><button aria-label="Cerrar" onclick="dialog.close()">${icon("x")}</button></div><p style="margin-top:18px">Habla de cualquier tema con Mia. Recibe sugerencias de pronunciación, vocabulario y gramática. La voz en directo envía audio a OpenAI.</p><button id="live" class="primary" disabled onclick="beginChat(true)">${icon("mic")} Voz en directo</button><p id="availability" role="status">Comprobando conexión…</p><button class="retry" onclick="beginChat(false)">${icon("message-circle")} Practicar con guía</button><p>La guía usa preguntas preparadas y corrige algunas expresiones por escrito. No evalúa la pronunciación. El navegador puede enviar audio a su servicio de voz.</p>`;
   dialog.showModal();
   const liveButton = $("#live");
-  let enabled = false;
+  let enabled = false,
+    needsPasscode = false;
   try {
-    enabled = (
-      await (
-        await fetch("/voice", { signal: AbortSignal.timeout(8000) })
-      ).json()
-    ).enabled;
+    ({ enabled, passcode: needsPasscode } = await (
+      await fetch("/voice", { signal: AbortSignal.timeout(8000) })
+    ).json());
   } catch {
     if ($("#live") === liveButton)
       $("#availability").textContent =
@@ -23,7 +22,24 @@ async function openChat() {
     return;
   }
   if (enabled) {
+    if (needsPasscode && !localStorage.hablaPasscode)
+      liveButton.insertAdjacentHTML(
+        "beforebegin",
+        `<div id="keyPanel"><label for="passcode">Código de acceso</label><input id="passcode" type="password" autocomplete="current-password" spellcheck="false" maxlength="200"><p>Solo la primera vez. Se guarda en este dispositivo.</p></div>`,
+      );
     liveButton.disabled = false;
+    liveButton.onclick = () => {
+      const field = $("#passcode");
+      if (field) {
+        if (!field.value.trim()) {
+          $("#availability").textContent = "Escribe el código de acceso.";
+          field.focus();
+          return;
+        }
+        localStorage.hablaPasscode = field.value.trim();
+      }
+      beginChat(true);
+    };
     return;
   }
   if (!window.isSecureContext || !navigator.mediaDevices) {
@@ -171,17 +187,23 @@ async function beginChat(live) {
         "Content-Type": "application/json",
         level: Math.floor(data.id / 4),
       },
-      body: JSON.stringify({ sdp: offer.sdp, apiKey }),
+      body: JSON.stringify({
+        sdp: offer.sdp,
+        apiKey,
+        passcode: localStorage.hablaPasscode,
+      }),
       redirect: "error",
       cache: "no-store",
     });
     apiKey = undefined;
     if (chat !== c) return;
+    if (r.status === 423) delete localStorage.hablaPasscode;
     if (!r.ok)
       return failed(
         {
           401: "Clave no válida. Comprueba tu clave de API de OpenAI.",
           403: "Acceso denegado. Abre la vista en el navegador y comprueba los permisos del proyecto.",
+          423: "Código de acceso incorrecto. Vuelve a intentarlo.",
           429: "Comprueba tu saldo y los límites de uso de la API.",
         }[r.status],
       );

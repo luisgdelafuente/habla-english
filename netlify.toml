@@ -1,0 +1,8 @@
+# Publish only the browser files; server code and env files stay private.
+[build]
+  command = "rm -rf dist && mkdir dist && cp index.html style.css font.woff2 mia.svg icons.svg app.js chat.js lessons.js dist/"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"

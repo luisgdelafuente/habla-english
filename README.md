@@ -31,3 +31,14 @@ For a single test call without a configured server key, use Conversación libre 
 ## Testing
 
 Run `npm test` with Node.js 22+ to check the server without using OpenAI credits. For a manual test launch `npm start`, open http://localhost:3000 in a separate Chrome tab, select **Conversación libre**, then select **Voz en directo**. With no configured key, an empty submission should focus the key field and display a prompt. Enter a funded API key only for a real call. Accept microphone access, talk to Mia, then select **Terminar**. If an embedded preview blocks microphone access, open the URL directly in the browser.
+
+## Deploy to Netlify
+
+`netlify.toml` publishes only the browser files (to `dist/`) and runs `/voice` as a Netlify Function (`netlify/functions/voice.mjs`). The function shares its OpenAI call with `server.mjs` through `voice-session.mjs`.
+
+In the Netlify project settings → Environment variables, set:
+
+- `OPENAI_API_KEY`: the server key. Mark it secret and scope it to Functions.
+- `HABLA_PASSCODE`: a code you share only with the learner. Without it, anyone who finds the URL can start billable voice calls. The learner enters it once per device, and the code is kept in that browser.
+
+Also set a monthly spending limit in the OpenAI dashboard. Locally the same `HABLA_PASSCODE` variable works with `node server.mjs`.
