@@ -754,7 +754,8 @@ main:has(.chat) {
   background: #f3f1ec;
   color: #242321;
 }
-/* Compact layout: home fits one laptop screen; on phones the main button is above the fold */
+/* Compact layout for laptops/desktops only; mobile keeps its original sizing */
+@media (min-width: 761px) {
 header .wrap {
   height: 64px;
 }
@@ -845,35 +846,4 @@ aside {
   width: 20px;
   height: 20px;
 }
-@media (max-width: 760px) {
-  header .wrap {
-    height: auto;
-    padding-top: 8px;
-  }
-  nav {
-    height: 44px;
-  }
-  main {
-    padding: 12px 0 20px;
-  }
-  .heading {
-    display: none;
-  }
-  .hero {
-    padding: 14px 14px 20px;
-  }
-  .hero img {
-    width: auto;
-    height: min(24vh, 200px);
-    margin: 0 auto 6px;
-  }
-  .hero h2 {
-    font-size: 26px;
-  }
-  .hero p {
-    font-size: 15px;
-  }
-  .primary {
-    margin-top: 12px;
-  }
 }
