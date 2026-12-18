@@ -1,0 +1,285 @@
+async function openChat() {
+  dialog.innerHTML = `<div class="row"><h2>Conversación libre</h2><button aria-label="Cerrar" onclick="dialog.close()">${icon("x")}</button></div><p style="margin-top:18px">Habla de cualquier tema con Mia. Recibe sugerencias de pronunciación, vocabulario y gramática. La voz en directo envía audio a OpenAI.</p><button id="live" class="primary" disabled onclick="beginChat(true)">${icon("mic")} Voz en directo</button><p id="availability" role="status">Comprobando conexión…</p><button class="retry" onclick="beginChat(false)">${icon("message-circle")} Practicar con guía</button><p>La guía usa preguntas preparadas y corrige algunas expresiones por escrito. No evalúa la pronunciación. El navegador puede enviar audio a su servicio de voz.</p>`;
+  dialog.showModal();
+  const liveButton = $("#live");
+  let enabled = false;
+  try {
+    enabled = (
+      await (
+        await fetch("/voice", { signal: AbortSignal.timeout(8000) })
+      ).json()
+    ).enabled;
+  } catch {
+    if ($("#live") === liveButton)
+      $("#availability").textContent =
+        "No se pudo comprobar el servidor. Recarga la página.";
+    return;
+  }
+  if ($("#live") !== liveButton || !dialog.open) return;
+  $("#availability").textContent = "";
+  if (document.featurePolicy?.allowsFeature("microphone") === false) {
+    $("#availability").textContent =
+      "La vista previa bloquea el micrófono. Usa «Open in browser» para abrir Habla en una pestaña independiente.";
+    return;
+  }
+  if (enabled) {
+    liveButton.disabled = false;
+    return;
+  }
+  if (!window.isSecureContext || !navigator.mediaDevices) {
+    $("#availability").textContent =
+      "Abre Habla en una pestaña segura con acceso al micrófono.";
+    return;
+  }
+  liveButton.insertAdjacentHTML(
+    "beforebegin",
+    `<div id="keyPanel"><label for="voiceKey">Clave de API de OpenAI</label><input id="voiceKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false" maxlength="515"><p>Solo para esta llamada. El servidor de Habla usa la clave para conectar con OpenAI y no la guarda. La API se cobra por separado.</p><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">Obtener una clave ↗</a></div>`,
+  );
+  const field = $("#voiceKey");
+  liveButton.disabled = false;
+  field.oninput = () => {
+    $("#availability").textContent = "";
+  };
+  liveButton.onclick = () => {
+    if (!/^sk-[A-Za-z0-9_-]{10,512}$/.test(field.value.trim())) {
+      $("#availability").textContent =
+        "Pega la clave completa de OpenAI que empieza por sk- en el campo de arriba.";
+      field.focus();
+      return;
+    }
+    beginChat(true);
+  };
+  field.onkeydown = (e) => {
+    if (e.key === "Enter") liveButton.click();
+  };
+  dialog.addEventListener(
+    "close",
+    () => {
+      field.value = "";
+    },
+    { once: true },
+  );
+}
+function closeChat() {
+  if (!chat) return;
+  const old = chat;
+  chat = null;
+  old.stream?.getTracks().forEach((t) => t.stop());
+  old.pc?.close();
+  old.audio?.pause();
+  $("#settings").disabled = false;
+}
+function endChat() {
+  stop();
+  header();
+  $(".session").innerHTML =
+    "<h2>Conversación terminada</h2><p>" +
+    time(session) +
+    " de práctica</p>" +
+    $(".transcript").outerHTML +
+    '<button class="primary" onclick="render()">Volver a hoy</button>';
+}
+function logLine(text, mine = false) {
+  const el = document.createElement("p");
+  el.textContent = (mine ? "Tú · " : "Mia · ") + text;
+  if (mine) el.className = "student";
+  const box = $(".transcript");
+  box.append(el);
+  box.scrollTop = box.scrollHeight;
+  if (!mine && !chat.live && data.sound && synth) {
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = data.rate;
+    synth.speak(u);
+  }
+}
+async function beginChat(live) {
+  const input = $("#voiceKey");
+  let apiKey = live ? input?.value.trim() : undefined;
+  if (input) input.value = "";
+  dialog.close();
+  $("#settings").disabled = true;
+  const c = (chat = { live, count: 0 });
+  session = 0;
+  paused = false;
+  active = !live;
+  main.innerHTML = `<section class="session"><div class="row"><button onclick="endChat()">${icon("x")} Terminar</button><b>${live ? "En directo" : "Con guía"} · ${levels[Math.floor(data.id / 4)].slice(0, 2)}</b><span id="timer">0:00</span></div><img src="mia.svg" alt="Mia"><h2>Conversación libre</h2><div class="transcript" aria-live="polite"></div><p id="status" role="status">${live ? "Permite el acceso al micrófono en tu navegador para empezar." : "Habla o escribe en inglés."}</p>${live ? '<button id="mute" class="primary" disabled>Silenciar micrófono</button>' : '<button id="talk" class="primary" onclick="listen()">Responder</button><form><input required aria-label="Mensaje" placeholder="Escribe en inglés"><button aria-label="Enviar">' + icon("arrow-right") + "</button></form>"}</section>`;
+  if (!live) {
+    logLine(
+      "Hey! How was your day? We can talk about food, work, travel, or anything you like.",
+    );
+    $("main form").onsubmit = (e) => {
+      e.preventDefault();
+      discuss($("main input").value);
+    };
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (chat !== c) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    $("#status").textContent = "Conectando con Mia…";
+    c.stream = stream;
+    const pc = (c.pc = new RTCPeerConnection()),
+      audio = (c.audio = new Audio());
+    audio.autoplay = true;
+    pc.ontrack = (e) => (audio.srcObject = e.streams[0]);
+    const track = stream.getAudioTracks()[0];
+    pc.addTrack(track, stream);
+    const dc = pc.createDataChannel("oai-events");
+    dc.onopen = () => {
+      if (chat !== c) return;
+      active = true;
+      $("#status").textContent = "Micrófono activo · Habla con Mia";
+      $("#mute").disabled = false;
+      $("#mute").onclick = () => {
+        track.enabled = !track.enabled;
+        paused = !track.enabled;
+        $("#mute").textContent = paused
+          ? "Activar micrófono"
+          : "Silenciar micrófono";
+        $("#status").textContent = paused
+          ? "Micrófono apagado"
+          : "Micrófono activo";
+      };
+      dc.send(JSON.stringify({ type: "response.create" }));
+    };
+    dc.onmessage = (e) => {
+      if (chat !== c) return;
+      const event = JSON.parse(e.data);
+      if (event.type === "response.output_audio_transcript.done")
+        logLine(event.transcript);
+      if (
+        event.type === "conversation.item.input_audio_transcription.completed"
+      )
+        logLine(event.transcript, true);
+      if (event.type === "error") failed();
+    };
+    pc.onconnectionstatechange = () => {
+      if (["closed", "failed", "disconnected"].includes(pc.connectionState))
+        failed();
+    };
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const r = await fetch("/voice", {
+      method: "POST",
+      signal: AbortSignal.timeout(25000),
+      headers: {
+        "Content-Type": "application/json",
+        level: Math.floor(data.id / 4),
+      },
+      body: JSON.stringify({ sdp: offer.sdp, apiKey }),
+      redirect: "error",
+      cache: "no-store",
+    });
+    apiKey = undefined;
+    if (chat !== c) return;
+    if (!r.ok)
+      return failed(
+        {
+          401: "Clave no válida. Comprueba tu clave de API de OpenAI.",
+          403: "Acceso denegado. Abre la vista en el navegador y comprueba los permisos del proyecto.",
+          429: "Comprueba tu saldo y los límites de uso de la API.",
+        }[r.status],
+      );
+    await pc.setRemoteDescription({ type: "answer", sdp: await r.text() });
+    setTimeout(() => {
+      if (chat === c && !active) failed();
+    }, 15000);
+  } catch (error) {
+    failed(
+      error.name === "NotAllowedError"
+        ? "Permite el acceso al micrófono. Si estás en la vista previa, abre Habla en el navegador."
+        : undefined,
+    );
+  }
+  function failed(message) {
+    if (chat !== c) return;
+    stop();
+    $("#status").textContent =
+      message ||
+      "Sin conexión de voz. Comprueba el micrófono y la configuración del servidor.";
+    $("#mute").outerHTML =
+      '<button class="primary" onclick="render();openChat()">Volver a intentar</button>';
+  }
+}
+const corrections = [
+  [/\bi(?: am|['’]m) agree\b/i, "I agree."],
+  [/\bi have (\d+) years(?: old)?\b/i, "I am $1 years old."],
+  [/\bdepend(?:s)? of\b/i, "depend on / depends on"],
+  [/\bpeople is\b/i, "people are"],
+  [/\bi am boring\b/i, "I’m bored (si te aburres)."],
+  [/\bmake a photo\b/i, "take a photo"],
+  [/\bi like (play|go|eat|read|watch)\b/i, "I like to $1"],
+  [/\bmore better\b/i, "better"],
+  [/\bdiscuss about\b/i, "discuss + topic"],
+  [/\b(?:i am|i'm) (teacher|student|doctor)\b/i, "I’m a $1."],
+];
+function discuss(s) {
+  if (!s.trim()) return;
+  abort();
+  logLine(s, true);
+  $("main input").value = "";
+  $("#talk").textContent = "Responder";
+  $("#status").textContent = "Habla o escribe en inglés.";
+  let correction = corrections.find(([pattern]) => pattern.test(s));
+  if (correction) {
+    let [pattern, fix] = correction;
+    $("#status").textContent =
+      "Sugerencia · " +
+      s.match(pattern)[0] +
+      " → " +
+      s.match(pattern)[0].replace(pattern, fix);
+  }
+  const topics = [
+    [
+      /food|eat|dinner|cook|pizza|lunch/i,
+      [
+        "What dish would you recommend?",
+        "How do you make it?",
+        "Who do you usually share it with?",
+      ],
+    ],
+    [
+      /work|job|school|study/i,
+      [
+        "What’s a typical day like for you?",
+        "What part do you enjoy most?",
+        "What would you change about it?",
+      ],
+    ],
+    [
+      /travel|trip|vacation|visit/i,
+      [
+        "Where would you love to go next?",
+        "What would you do there?",
+        "Would you go alone or with friends?",
+      ],
+    ],
+    [
+      /bad|sad|tired|stress/i,
+      ["I’m sorry to hear that. What happened?", "What helps you unwind?"],
+    ],
+    [
+      /music|movie|sport|soccer|play/i,
+      ["How did you get into that?", "Who do you share that interest with?"],
+    ],
+  ];
+  let t = topics.find(([re]) => re.test(s));
+  if (t && chat.topic !== t[0].source) {
+    chat.topic = t[0].source;
+    chat.questions = t[1];
+  }
+  let general = [
+    "Can you tell me a little more about that?",
+    "How does that make you feel?",
+    "Can you give me an example?",
+    "What would you like to happen next?",
+    "What else is on your mind?",
+  ];
+  logLine(chat.questions?.shift() || general[chat.count++ % general.length]);
+}
+window.onpagehide = stop;

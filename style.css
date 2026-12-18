@@ -1,0 +1,682 @@
+@font-face {
+  font-family: DM;
+  src: url(font.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f9f9f6;
+  color: #242422;
+  font:
+    16px DM,
+    sans-serif;
+}
+button,
+a,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+summary,
+select {
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+}
+button,
+a,
+.row,
+.tools,
+#streak,
+.coach,
+.country,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  border: none;
+  background: none;
+  padding: 7px;
+  justify-content: center;
+  font-weight: 600;
+}
+button:hover,
+a:hover {
+  color: #df5014;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.wrap {
+  max-width: 1120px;
+  width: 90%;
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e8e7e2;
+}
+header .wrap,
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header .wrap {
+  height: 80px;
+}
+.brand {
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: -1.6px;
+}
+.logo {
+  background: #ff652b;
+  border-radius: 13px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+}
+.logo i {
+  height: 8px;
+  width: 3px;
+  border-radius: 5px;
+  background: white;
+}
+.logo i:nth-child(2) {
+  height: 17px;
+}
+.logo i:nth-child(3) {
+  height: 24px;
+}
+.logo i:nth-child(4) {
+  height: 14px;
+}
+nav {
+  display: flex;
+  gap: 34px;
+  height: 100%;
+}
+nav a {
+  font-size: 15px;
+  font-weight: 650;
+  color: #747472;
+  position: relative;
+}
+.current {
+  color: #eb541c;
+}
+.current:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  background: #fe6428;
+  height: 3px;
+  left: 0;
+  right: 0;
+  border-radius: 4px;
+}
+.tools {
+  gap: 17px;
+}
+#streak {
+  font-weight: 700;
+  font-size: 15px;
+  border-right: 1px solid #dddcd7;
+  padding-right: 20px;
+  gap: 6px;
+}
+#streak svg {
+  fill: #ff803c;
+  stroke: #ff6925;
+}
+.flag {
+  display: none;
+}
+main {
+  padding: 40px 0 64px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 36px;
+  letter-spacing: -1.6px;
+  margin-bottom: 26px;
+}
+.heading {
+  margin-bottom: 26px;
+}
+.heading h1 {
+  margin: 0;
+}
+.country {
+  color: #64645f;
+  font-size: 15px;
+  font-weight: 550;
+}
+.dashboard,
+.grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+}
+.grid {
+  grid-template-columns: 1fr 1fr;
+}
+section,
+dialog {
+  background: white;
+  border: 1px solid #e7e6df;
+  border-radius: 24px;
+  padding: 26px;
+  box-shadow: 0 3px 6px #30210103;
+}
+.hero {
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, #fff5df, transparent 58%),
+    linear-gradient(145deg, #fff1e0, #ffe2c9 62%, #ffe8d6);
+  border-color: #ffdcc1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 34px;
+}
+.hero .row {
+  width: 100%;
+  margin-bottom: auto;
+}
+.coach,
+.hero .row button,
+.goal button {
+  border-radius: 50px;
+  background: #ffffffa8;
+  font-size: 14px;
+  padding: 10px 15px;
+  font-weight: 650;
+}
+.coach i {
+  width: 9px;
+  height: 9px;
+  background: #43b67a;
+  border-radius: 50%;
+}
+.hero .row button,
+.goal button {
+  padding: 10px;
+}
+.hero img {
+  width: min(90%, 430px);
+  margin: 7px auto 18px;
+}
+.hero small {
+  font-weight: 800;
+  font-size: 13px;
+  color: #b24a1b;
+  letter-spacing: 1.6px;
+}
+.hero h2 {
+  font-size: clamp(34px, 3.3vw, 48px);
+  letter-spacing: -1.9px;
+  margin: 6px 0;
+}
+.hero p,
+.session p,
+dialog p {
+  color: #665f56;
+  line-height: 1.55;
+}
+.hero p {
+  font-size: 18px;
+}
+.primary {
+  background: #242321;
+  color: white;
+  padding: 17px 32px;
+  border-radius: 50px;
+  font-weight: 650;
+  margin: 25px auto 0;
+  font-size: 17px;
+  gap: 12px;
+  box-shadow: 0 4px 8px #0001;
+}
+.primary:hover {
+  color: white;
+  background: #443b35;
+}
+.primary svg {
+  width: 23px;
+  height: 23px;
+}
+.free {
+  margin: 10px auto 0;
+  font-size: 15px;
+}
+.free svg {
+  width: 18px;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.goal {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 26px;
+}
+.ring {
+  background: conic-gradient(#ff6625 var(--p), #ffe9dc 0);
+  width: 68px;
+  height: 68px;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: #f76221;
+}
+.ring:before {
+  content: "";
+  background: white;
+  position: absolute;
+  inset: 6px;
+  border-radius: 100%;
+}
+.ring svg {
+  position: relative;
+  width: 27px;
+  height: 27px;
+}
+h3 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+  margin-bottom: 3px;
+}
+.goal span,
+small {
+  color: #777773;
+}
+.goal strong {
+  color: #262626;
+  font-size: 21px;
+}
+.goal button {
+  margin-left: auto;
+  background: #f7f7f4;
+}
+.goal button svg,
+.all svg,
+.lesson > svg,
+.level svg {
+  width: 17px;
+  height: 17px;
+}
+.list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 24px;
+}
+.list .row {
+  margin-bottom: 12px;
+}
+h2 {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+}
+.level {
+  position: relative;
+}
+.level select {
+  appearance: none;
+  background: #f6f6f3;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 31px 10px 13px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.level svg {
+  position: absolute;
+  right: 9px;
+  top: 10px;
+  pointer-events: none;
+}
+.lesson {
+  width: 100%;
+  border: 1.5px solid transparent;
+  justify-content: flex-start;
+  gap: 15px;
+  padding: 13px;
+  text-align: left;
+  border-radius: 16px;
+  font-weight: 700;
+}
+.lesson small {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+.tile {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  flex: none;
+}
+.tile svg {
+  width: 24px;
+  height: 24px;
+}
+.t0 {
+  background: #ffdec3;
+  color: #e46014;
+}
+.t1 {
+  background: #e8e0ff;
+  color: #8056c7;
+}
+.t2 {
+  background: #d9f3e7;
+  color: #228565;
+}
+.t3 {
+  background: #dfedff;
+  color: #3675d1;
+}
+.lesson > svg {
+  margin-left: auto;
+  color: #898985;
+}
+.selected {
+  background: #fff5ee;
+  border-color: #ff965e;
+}
+.selected small,
+.all {
+  color: #da5017;
+}
+.selected > svg {
+  fill: #ff6b22;
+  color: #ff6b22;
+}
+.all {
+  font-weight: 700;
+  font-size: 15px;
+  justify-content: center;
+  padding-top: 19px;
+  border-top: 1px solid #efeee9;
+  margin-top: 8px;
+}
+.stats p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+}
+progress {
+  width: 45%;
+  accent-color: coral;
+}
+.grid .goal {
+  margin-bottom: 20px;
+}
+dialog {
+  width: min(440px, 95vw);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #25211a66;
+}
+dialog label {
+  display: block;
+  font-weight: 600;
+  margin: 22px auto;
+}
+input,
+dialog select {
+  width: 100%;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 13px;
+  padding: 12px;
+  margin-top: 6px;
+}
+dialog p,
+#status {
+  font-size: 14px;
+}
+.session {
+  max-width: 760px;
+  margin: auto;
+  text-align: center;
+  background: linear-gradient(#fff0df, white 65%);
+}
+.session img {
+  width: 245px;
+  max-width: 75%;
+  margin: 12px auto;
+}
+.session h2 {
+  font-size: 30px;
+}
+.session p,
+.session details,
+.session .goal,
+.retry {
+  margin: 14px auto;
+}
+.actions {
+  justify-content: center;
+  font-size: 14px;
+  margin: 10px auto;
+  color: #a84012;
+}
+.session form {
+  display: flex;
+  max-width: 420px;
+  margin: auto;
+}
+.session input {
+  margin: 0;
+}
+summary {
+  font-weight: 600;
+}
+.session button:disabled {
+  opacity: 0.5;
+}
+.transcript {
+  max-height: 250px;
+  overflow: auto;
+  text-align: left;
+}
+.transcript p {
+  white-space: pre-wrap;
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+}
+.transcript .student {
+  background: #ffe5cf;
+}
+@media (max-width: 980px) {
+  .dashboard {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+  .wrap {
+    width: 94%;
+  }
+  .list {
+    padding: 16px;
+  }
+  .lesson {
+    gap: 10px;
+    padding: 10px;
+  }
+  .hero {
+    padding: 18px;
+  }
+  .hero img {
+    margin: auto;
+  }
+  .level select {
+    font-size: 13px;
+  }
+  nav {
+    gap: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .dashboard,
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .wrap {
+    width: 91%;
+  }
+  header .wrap {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 14px;
+  }
+  .brand {
+    font-size: 24px;
+  }
+  .logo {
+    width: 34px;
+    height: 34px;
+  }
+  nav {
+    order: 3;
+    justify-content: space-around;
+    width: 100%;
+    height: 52px;
+    gap: 4px;
+  }
+  nav a {
+    font-size: 14px;
+    gap: 5px;
+  }
+  nav svg {
+    width: 17px;
+  }
+  .country {
+    font-size: 12px;
+  }
+  .heading,
+  h1 {
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 25px;
+    letter-spacing: -1px;
+  }
+  main {
+    padding: 24px 0;
+  }
+  .hero img {
+    width: min(100%, 330px);
+    margin: 12px auto;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .hero h2 {
+    font-size: 31px;
+  }
+  .primary {
+    margin-top: 19px;
+    font-size: 16px;
+    padding: 15px 25px;
+  }
+  .session {
+    padding: 14px;
+  }
+  .session .row {
+    font-size: 13px;
+  }
+  .session h2 {
+    font-size: 25px;
+  }
+  .session .row button {
+    padding: 3px;
+    gap: 4px;
+  }
+  .goal {
+    padding: 16px;
+  }
+  .list h2 {
+    font-size: 20px;
+  }
+  .lesson {
+    font-size: 15px;
+  }
+  .coach {
+    font-size: 13px;
+  }
+  .stats {
+    padding: 18px;
+  }
+}
+#talk + form {
+  margin-top: 16px;
+}
+.session .goal {
+  max-width: 380px;
+  text-align: left;
+}
+.session b,
+.transcript p {
+  overflow-wrap: anywhere;
+}
+#keyPanel {
+  background: #fff5ee;
+  padding: 16px;
+  border-radius: 16px;
+  margin-top: 16px;
+}
+#keyPanel label {
+  margin: 0;
+}
+#keyPanel p {
+  margin: 10px 0;
+  font-size: 13px;
+}
+#keyPanel a {
+  color: #aa3e0b;
+  font-size: 14px;
+  font-weight: 650;
+}
+#live:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

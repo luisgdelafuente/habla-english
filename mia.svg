@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 284">
+<defs>
+<radialGradient id="ball" cx=".35" cy=".2" r=".83"><stop stop-color="#ffce69"/><stop offset=".55" stop-color="#ff993b"/><stop offset=".89" stop-color="#fc6721"/><stop offset="1" stop-color="#ec4b10"/></radialGradient>
+<linearGradient id="band" x2=".3" y2="1"><stop stop-color="#494348"/><stop offset=".4" stop-color="#221f23"/><stop offset="1" stop-color="#100f13"/></linearGradient>
+<linearGradient id="ear"><stop stop-color="#151317"/><stop offset=".48" stop-color="#484349"/><stop offset=".75" stop-color="#262328"/><stop offset="1" stop-color="#18171a"/></linearGradient>
+<radialGradient id="pink"><stop stop-color="#ff5535"/><stop offset="1" stop-color="#ff5535" stop-opacity="0"/></radialGradient>
+<filter id="blur" x="-60%" width="220%" y="-200%" height="500%"><feGaussianBlur stdDeviation="7"/></filter>
+<g id="pad"><rect x="-18" y="-32" width="32" height="65" rx="15" fill="url(#ear)"/><rect x="-8" y="-41" width="34" height="82" rx="16" fill="url(#band)" stroke="#161318" stroke-width="2"/><path d="M1 -34 Q-4 -31 -4 -21V19" stroke="#656064" stroke-width="2" fill="none"/></g>
+<path id="star" d="M0 -15 Q2 -2 12 0Q2 2 0 15 Q-2 2 -12 0 Q-2 -2 0 -15" fill="#ff9634"/>
+<path id="wave" d="M0 0v3m10 -10v17m10 -25v33m10 -43v53m10 -41v29m10 -19v9m10 -13v16m10 -11v5" stroke="#ffac68" stroke-linecap="round" stroke-width="5"/>
+</defs>
+<ellipse cx="230" cy="263" rx="78" ry="7" filter="url(#blur)" fill="#e87733" opacity=".32"/>
+<use href="#wave" transform="translate(15 145)"/><use href="#wave" transform="translate(445 145) scale(-1 1)"/>
+<use href="#star" transform="translate(94 69)"/><use href="#star" transform="translate(366 52) scale(.7)"/><use href="#star" transform="translate(376 211) scale(.85)"/>
+<g transform="rotate(-6 230 150)">
+<path d="M124 154 C113 -15 347 -15 336 154" stroke="#161318" stroke-width="20" fill="none"/>
+<path d="M124 154 C113 -16 347 -16 336 154" stroke="url(#band)" stroke-width="15" fill="none"/>
+<path d="M142 78 C180 11 275 11 315 74" stroke="#655f62" stroke-width="2" fill="none"/>
+<path fill="url(#ball)" d="M128 155C128 98 170 52 230 52S332 98 332 155 Q332 244 230 244 T128 155"/>
+<ellipse cx="176" cy="174" rx="25" ry="16" fill="url(#pink)"/><ellipse cx="284" cy="174" rx="25" ry="16" fill="url(#pink)"/>
+<g fill="#24191b"><rect x="187" y="130" width="16" height="32" rx="8"/><rect x="257" y="130" width="16" height="32" rx="8"/></g>
+<path d="M216 169C220 185 240 185 244 169" fill="none" stroke="#24191b" stroke-width="6" stroke-linecap="round"/>
+<use href="#pad" transform="translate(119 155) rotate(-8)"/><use href="#pad" transform="translate(341 155) scale(-1 1) rotate(-8)"/>
+</g></svg>
