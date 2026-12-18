@@ -100,8 +100,8 @@ function logLine(text, mine = false) {
   el.textContent = (mine ? "Tú · " : "Mia · ") + text;
   if (mine) el.className = "student";
   const box = $(".transcript");
-  box.append(el);
-  box.scrollTop = box.scrollHeight;
+  box.prepend(el);
+  box.scrollTop = 0;
   if (!mine && !chat.live && data.sound && synth) {
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -120,7 +120,7 @@ async function beginChat(live) {
   session = 0;
   paused = false;
   active = !live;
-  main.innerHTML = `<section class="session"><div class="row"><button onclick="endChat()">${icon("x")} Terminar</button><b>${live ? "En directo" : "Con guía"} · ${levels[Math.floor(data.id / 4)].slice(0, 2)}</b><span id="timer">0:00</span></div><img src="mia.svg" alt="Mia"><h2>Conversación libre</h2><div class="transcript" aria-live="polite"></div><p id="status" role="status">${live ? "Permite el acceso al micrófono en tu navegador para empezar." : "Habla o escribe en inglés."}</p>${live ? '<button id="mute" class="primary" disabled>Silenciar micrófono</button>' : '<button id="talk" class="primary" onclick="listen()">Responder</button><form><input required aria-label="Mensaje" placeholder="Escribe en inglés"><button aria-label="Enviar">' + icon("arrow-right") + "</button></form>"}</section>`;
+  main.innerHTML = `<section class="session"><div class="row"><button onclick="endChat()">${icon("x")} Terminar</button><b>${live ? "En directo" : "Con guía"} · ${levels[Math.floor(data.id / 4)].slice(0, 2)}</b><span id="timer">0:00</span></div><img src="mia.svg" alt="Mia"><h2>Conversación libre</h2><div class="transcript" aria-live="polite"></div><p id="status" role="status">${live ? "Permite el acceso al micrófono en tu navegador para empezar." : "Habla o escribe en inglés."}</p>${live ? '<button id="mute" class="primary" disabled>Pausar</button>' : '<button id="talk" class="primary" onclick="listen()">Responder</button><form><input required aria-label="Mensaje" placeholder="Escribe en inglés"><button aria-label="Enviar">' + icon("arrow-right") + "</button></form>"}</section>`;
   if (!live) {
     logLine(
       "Hey! How was your day? We can talk about food, work, travel, or anything you like.",
@@ -154,12 +154,11 @@ async function beginChat(live) {
       $("#mute").onclick = () => {
         track.enabled = !track.enabled;
         paused = !track.enabled;
-        $("#mute").textContent = paused
-          ? "Activar micrófono"
-          : "Silenciar micrófono";
+        audio.muted = paused;
+        $("#mute").textContent = paused ? "Continuar" : "Pausar";
         $("#status").textContent = paused
-          ? "Micrófono apagado"
-          : "Micrófono activo";
+          ? "En pausa · Mia no te escucha"
+          : "Micrófono activo · Habla con Mia";
       };
       dc.send(JSON.stringify({ type: "response.create" }));
     };

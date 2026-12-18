@@ -333,8 +333,8 @@ setInterval(() => {
   }
 }, 1000);
 document.onvisibilitychange = () => {
-  if (document.hidden && chat) endChat();
-  else if (document.hidden && active) pause(true);
+  // Conversations keep going in the background; only lessons auto-pause.
+  if (document.hidden && active && !chat) pause(true);
 };
 window.onhashchange = () => {
   stop();
