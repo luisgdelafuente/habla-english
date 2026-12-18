@@ -754,3 +754,126 @@ main:has(.chat) {
   background: #f3f1ec;
   color: #242321;
 }
+/* Compact layout: home fits one laptop screen; on phones the main button is above the fold */
+header .wrap {
+  height: 64px;
+}
+.brand {
+  font-size: 24px;
+}
+.logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+main {
+  padding: 20px 0 28px;
+}
+h1 {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+.heading {
+  margin-bottom: 14px;
+}
+section {
+  padding: 20px;
+}
+.dashboard,
+.grid {
+  gap: 18px;
+}
+.hero {
+  padding-bottom: 24px;
+}
+.hero img {
+  width: auto;
+  height: min(28vh, 250px);
+  margin: 4px auto 10px;
+}
+.hero h2 {
+  font-size: clamp(28px, 2.6vw, 38px);
+}
+.hero p {
+  font-size: 16px;
+}
+.primary {
+  margin-top: 16px;
+  padding: 14px 28px;
+  font-size: 16px;
+}
+aside {
+  gap: 14px;
+}
+.goal {
+  padding: 14px 20px;
+}
+.ring {
+  width: 52px;
+  height: 52px;
+}
+.ring svg {
+  width: 22px;
+  height: 22px;
+}
+.goal strong {
+  font-size: 18px;
+}
+.list {
+  padding: 18px;
+  gap: 4px;
+}
+.list .row {
+  margin-bottom: 6px;
+}
+.list h2 {
+  font-size: 20px;
+}
+.lesson {
+  padding: 9px;
+  gap: 12px;
+}
+.selected {
+  padding: 8px;
+}
+.tile {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.tile svg {
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 760px) {
+  header .wrap {
+    height: auto;
+    padding-top: 8px;
+  }
+  nav {
+    height: 44px;
+  }
+  main {
+    padding: 12px 0 20px;
+  }
+  .heading {
+    display: none;
+  }
+  .hero {
+    padding: 14px 14px 20px;
+  }
+  .hero img {
+    width: auto;
+    height: min(24vh, 200px);
+    margin: 0 auto 6px;
+  }
+  .hero h2 {
+    font-size: 26px;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .primary {
+    margin-top: 12px;
+  }
+}
