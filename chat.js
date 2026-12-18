@@ -95,6 +95,13 @@ function endChat() {
     $(".transcript").outerHTML +
     '<button class="primary" onclick="render()">Volver a hoy</button>';
 }
+function fitHeader() {
+  document.documentElement.style.setProperty(
+    "--header",
+    $("header").offsetHeight + "px",
+  );
+}
+addEventListener("resize", fitHeader);
 function logLine(text, mine = false) {
   const el = document.createElement("p");
   el.textContent = (mine ? "Tú · " : "Mia · ") + text;
@@ -109,6 +116,7 @@ function logLine(text, mine = false) {
     u.rate = data.rate;
     synth.speak(u);
   }
+  return el;
 }
 async function beginChat(live) {
   const input = $("#voiceKey");
@@ -120,7 +128,8 @@ async function beginChat(live) {
   session = 0;
   paused = false;
   active = !live;
-  main.innerHTML = `<section class="session"><div class="row"><button onclick="endChat()">${icon("x")} Terminar</button><b>${live ? "En directo" : "Con guía"} · ${levels[Math.floor(data.id / 4)].slice(0, 2)}</b><span id="timer">0:00</span></div><img src="mia.svg" alt="Mia"><h2>Habla con Mia</h2><div class="transcript" aria-live="polite"></div><p id="status" role="status">${live ? "Permite el acceso al micrófono en tu navegador para empezar." : "Habla o escribe en inglés."}</p>${live ? '<button id="mute" class="primary" disabled>Pausar</button>' : '<button id="talk" class="primary" onclick="listen()">Responder</button><form><input required aria-label="Mensaje" placeholder="Escribe en inglés"><button aria-label="Enviar">' + icon("arrow-right") + "</button></form>"}</section>`;
+  main.innerHTML = `<section class="session chat"><div class="row"><button onclick="endChat()">${icon("x")} Terminar</button><b>${live ? "En directo" : "Con guía"} · ${levels[Math.floor(data.id / 4)].slice(0, 2)}</b><span id="timer">0:00</span></div><img src="mia.svg" alt="Mia"><h2>Habla con Mia</h2><div class="transcript" aria-live="polite"></div><p id="status" role="status">${live ? "Permite el acceso al micrófono en tu navegador para empezar." : "Habla o escribe en inglés."}</p>${live ? '<button id="mute" class="primary" disabled>Pausar</button>' : '<button id="talk" class="primary" onclick="listen()">Responder</button><form><input required aria-label="Mensaje" placeholder="Escribe en inglés"><button aria-label="Enviar">' + icon("arrow-right") + "</button></form>"}</section>`;
+  fitHeader();
   if (!live) {
     logLine(
       "Hey! How was your day? We can talk about food, work, travel, or anything you like.",
@@ -164,13 +173,27 @@ async function beginChat(live) {
     };
     dc.onmessage = (e) => {
       if (chat !== c) return;
-      const event = JSON.parse(e.data);
-      if (event.type === "response.output_audio_transcript.done")
-        logLine(event.transcript);
+      const event = JSON.parse(e.data),
+        lines = (c.lines ||= {}),
+        id = event.item_id;
+      const show = (mine, text) => {
+        lines[id] ||= logLine("", mine);
+        lines[id].textContent = (mine ? "Tú · " : "Mia · ") + text;
+      };
+      // Reserve the learner's line as soon as they stop talking, so it sits
+      // in the right place even though its transcript arrives later.
+      if (event.type === "input_audio_buffer.committed") show(true, "…");
       if (
         event.type === "conversation.item.input_audio_transcription.completed"
-      )
-        logLine(event.transcript, true);
+      ) {
+        if (event.transcript.trim()) show(true, event.transcript.trim());
+        else lines[id]?.remove();
+      }
+      // Stream Mia's words as she speaks instead of waiting for the end.
+      if (event.type === "response.output_audio_transcript.delta")
+        show(false, (lines[id]?.textContent.slice(6) || "") + event.delta);
+      if (event.type === "response.output_audio_transcript.done")
+        show(false, event.transcript);
       if (event.type === "error") failed();
     };
     pc.onconnectionstatechange = () => {

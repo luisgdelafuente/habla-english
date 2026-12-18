@@ -680,3 +680,59 @@ summary {
   opacity: 0.45;
   cursor: default;
 }
+/* Conversation screen: fit the viewport, transcript takes the free space */
+main:has(.chat) {
+  padding: 16px 0;
+}
+.session.chat {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--header, 80px) - 32px);
+  min-height: 360px;
+}
+.chat img {
+  width: 84px;
+  margin: 4px auto;
+}
+.chat h2 {
+  font-size: 22px;
+}
+.chat .transcript {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  margin-top: 10px;
+}
+.chat .transcript p {
+  margin: 0 0 8px;
+}
+.chat #status {
+  margin: 8px auto 0;
+}
+.chat .primary {
+  margin: 10px auto 0;
+}
+.chat form {
+  width: 100%;
+  margin-top: 10px;
+}
+@media (max-width: 760px) {
+  main:has(.chat) {
+    padding: 8px 0;
+  }
+  .session.chat {
+    height: calc(100dvh - var(--header, 120px) - 16px);
+    padding: 12px;
+  }
+  .chat img {
+    width: 56px;
+    margin: 2px auto;
+  }
+  .chat h2 {
+    font-size: 19px;
+  }
+  .chat .transcript p {
+    padding: 10px;
+    font-size: 15px;
+  }
+}

@@ -26,7 +26,7 @@ export async function createCall({ sdp, credential, level }) {
       audio: {
         input: {
           transcription: { model: "gpt-4o-mini-transcribe", language: "en" },
-          turn_detection: { type: "semantic_vad", eagerness: "low" },
+          turn_detection: { type: "semantic_vad", eagerness: "medium" },
         },
         output: { voice: "marin" },
       },
