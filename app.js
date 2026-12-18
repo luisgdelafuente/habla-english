@@ -66,7 +66,7 @@ function list(l) {
     .slice(l * 4, l * 4 + 4)
     .map(([ic, title], j) => {
       let i = l * 4 + j;
-      return `<button class="lesson ${data.id === i ? "selected" : ""}" onclick="choose(${i})"><b class="tile t${j}">${icon(ic)}</b><span><small>Lección ${j + 1}</small>${title}</span>${icon(data.done.includes(i) ? "check" : data.id === i ? "play" : "chevron-right")}</button>`;
+      return `<button class="lesson ${data.id === i ? "selected" : ""}" onclick="openLesson(${i})"><b class="tile t${j}">${icon(ic)}</b><span><small>Lección ${j + 1}</small>${title}</span>${icon(data.done.includes(i) ? "check" : data.id === i ? "play" : "chevron-right")}</button>`;
     })
     .join(
       "",
@@ -93,6 +93,15 @@ function choose(i) {
   if (location.hash != "#hoy") location.hash = "hoy";
   else render();
   scrollTo(0, 0);
+}
+function openLesson(i) {
+  stop();
+  data.id = i;
+  save();
+  // Switch to #hoy without firing hashchange (which would re-render over the lesson).
+  if (location.hash != "#hoy") history.pushState(null, "", "#hoy");
+  header();
+  start();
 }
 function render() {
   header();
@@ -133,7 +142,7 @@ function render() {
   }
   main.innerHTML = `<div class="row heading"><h1>Práctica de hoy</h1><span class="country">🇺🇸 Inglés americano</span></div>
 <div class="dashboard"><section class="hero"><div class="row"><span class="coach"><i></i>Mia · Tu asistente</span><button aria-label="Activar o silenciar voz" onclick="toggleSound()">${icon(data.sound ? "volume-2" : "volume-x")}</button></div>
-<img src="mia.svg" alt="Mia"><small>${levels[l].split(" ")[0]} &nbsp;·&nbsp; LECCIÓN ${(i % 4) + 1}</small><h2 lang="en">${lesson[1]}</h2><p>${lesson[2]}</p><button class="primary" onclick="start()">${icon("mic")}Empezar a hablar</button><button class="free" onclick="openChat()">${icon("message-circle")}Conversación libre</button></section>
+<img src="mia.svg" alt="Mia"><small>CONVERSACIÓN LIBRE</small><h2>Habla con Mia</h2><p>Habla de lo que quieras. Mia te sigue y te corrige con cariño.</p><button class="primary" onclick="openChat()">${icon("mic")}Empezar a hablar</button></section>
 <aside>${goal()}${list(l)}</aside></div>`;
 }
 function settings() {
