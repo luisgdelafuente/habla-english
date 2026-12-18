@@ -736,3 +736,21 @@ main:has(.chat) {
     font-size: 15px;
   }
 }
+.chat-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.chat-actions .primary {
+  margin: 10px 0 0;
+}
+.primary.end {
+  background: white;
+  color: #242321;
+  border: 1px solid #d9d6cf;
+  box-shadow: none;
+}
+.primary.end:hover {
+  background: #f3f1ec;
+  color: #242321;
+}
