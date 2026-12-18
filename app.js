@@ -142,7 +142,7 @@ function render() {
   }
   main.innerHTML = `<div class="row heading"><h1>Práctica de hoy</h1><span class="country">🇺🇸 Inglés americano</span></div>
 <div class="dashboard"><section class="hero"><div class="row"><span class="coach"><i></i>Mia · Tu asistente</span><button aria-label="Activar o silenciar voz" onclick="toggleSound()">${icon(data.sound ? "volume-2" : "volume-x")}</button></div>
-<img src="mia.svg" alt="Mia"><small>CONVERSACIÓN LIBRE</small><h2>Habla con Mia</h2><p>Habla de lo que quieras. Mia te sigue y te corrige con cariño.</p><button class="primary" onclick="openChat()">${icon("mic")}Empezar a hablar</button></section>
+<img src="mia.svg" alt="Mia"><small>EMPEZAR A HABLAR</small><h2>Habla con Mia</h2><p>Habla de lo que quieras. Mia te sigue y te corrige con cariño.</p><button class="primary" onclick="openChat()">${icon("mic")}Empezar a hablar</button></section>
 <aside>${goal()}${list(l)}</aside></div>`;
 }
 function settings() {
