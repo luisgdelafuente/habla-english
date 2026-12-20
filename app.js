@@ -179,7 +179,9 @@ function toggleSound() {
     if (data.sound) say();
   } else render();
 }
+let lessonWake = null;
 function start() {
+  lessonWake ||= keepAudioAwake();
   active = true;
   paused = false;
   step = session = pending = 0;
@@ -214,6 +216,8 @@ function abort() {
   r?.abort();
 }
 function stop() {
+  lessonWake?.();
+  lessonWake = null;
   closeChat();
   active = false;
   abort();

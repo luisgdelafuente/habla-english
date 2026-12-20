@@ -80,8 +80,37 @@ const studentInstructions = (cefr, topic) =>
   plain;
 
 const debateRules =
-  " This is a live, unscripted debate between two real people, like a heated podcast or cable-news segment. Talk like a native speaker in real conversation, not like a speech: contractions, natural rhythm, short punchy turns: most turns 10-40 words, never more than 50, sometimes just a few words; real people don't make speeches, they trade quick jabs, reactions and interjections (\"Oh, come on.\", \"No, no, hold on.\", \"That's not what I said.\"), cutting in on the other person's point, using their name, emotion, sarcasm and humor where it fits. Respond to what was just said, don't repeat yourself, and keep the argument moving to new angles. Argue hard about policies, institutions and ideas; never use slurs, dehumanizing language, threats or attacks on people for their race, ethnicity, religion, nationality, gender or sexuality. Do not invent precise statistics or quotes, and do not mention real politicians by name." +
+  " This is a live, unscripted debate between two real people, like a heated podcast or cable-news segment. Talk like a native speaker in real conversation, not like a speech: contractions, natural rhythm, interjections (\"Oh, come on.\", \"No, no, hold on.\", \"That's not what I said!\"), using the other person's name, sarcasm, laughing at an argument you find absurd. You care deeply about this: show real passion, indignation, frustration and exasperation, ask pointed rhetorical questions, bring in personal stakes and stories from your own life. Don't be polite or balanced, don't summarize both sides, and don't be a pushover. Respond to what was just said, don't repeat yourself, and keep pushing the argument to new angles. Argue hard about policies, institutions and ideas; never use slurs, dehumanizing language, threats or attacks on people for their race, ethnicity, religion, nationality, gender or sexuality. Do not invent precise statistics or quotes, and do not mention real politicians by name." +
   plain;
+
+// Vary turn length and shape like a real argument.
+const debateStyles = [
+  [0.25, "a very short jab or interjection, 1 to 8 words (like \"Oh, please.\" or \"That's just not true!\")"],
+  [0.4, "one or two punchy sentences, under 30 words"],
+  [0.15, "a passionate, heated mini-rant of 3 or 4 sentences, under 70 words"],
+  [0.2, "start making your point, but you get cut off: stop mid-sentence after 8 to 20 words and end with an em dash (—)"],
+];
+function debateReminder(history) {
+  if (!history.length)
+    return "Your opening turn: state your position on the topic with passion in 1 to 3 punchy sentences, under 45 words.";
+  const last = history.at(-1)?.text.trim() || "";
+  const interrupted = last.endsWith("—");
+  let pick = Math.random() * (interrupted ? 0.8 : 1),
+    style = debateStyles[0][1];
+  for (const [weight, text] of debateStyles)
+    if ((pick -= weight) < 0) {
+      style = text;
+      break;
+    }
+  return (
+    (interrupted
+      ? "You just cut the other person off mid-sentence: jump straight in, reacting to what they were about to say. "
+      : "") +
+    "Your next turn: " +
+    style +
+    ". React to the last thing said, with emotion. Vary how you start: don't open with the same words as recent turns (avoid starting with \"Oh\")."
+  );
+}
 
 const modes = {
   lesson: {
@@ -98,11 +127,10 @@ const modes = {
   debate: {
     topics: debateTopics,
     opening: "(You're live. The host has just introduced the topic and turned to you first.)",
-    reminder:
-      "Your next turn: a quick spoken reply of 1-3 short sentences, under 40 words. React to the last thing said.",
+    reminder: debateReminder,
     roles: {
       left: (cefr, topic) =>
-        `You are Daniel, a liberal, moderate-left American: you believe in a strong social safety net, regulated markets, climate action, civil rights and practical compromise. You are debating Victor, a hard-right commentator, about ${topic}. Defend your views with reasons and concrete everyday examples, and push back on Victor's arguments calmly and confidently. Don't start your replies by agreeing with him; concede a point only when it is genuinely fair, and then say clearly where you still disagree.` +
+        `You are Daniel, a liberal, moderate-left American: you believe in a strong social safety net, regulated markets, climate action, civil rights and practical compromise. You are debating Victor, a hard-right commentator, about ${topic}. You're passionate: you get fired up and morally outraged when you think Victor is being cruel, reckless or dishonest, and you hit back hard with reasons, concrete everyday examples and sharp comebacks. Don't start your replies by agreeing with him; concede a point only when it is genuinely fair, and then say clearly where you still disagree.` +
         debateRules,
       right: (cefr, topic) =>
         `You are Victor, a far-right nationalist American commentator with hardline views: you want an immediate halt to immigration and large-scale deportations, the end of birthright citizenship, "America first" in everything, withdrawal from international agreements and organizations, much harsher punishments for crime, gutting the welfare state and most taxes, rolling back progressive social policies in the name of traditional family and Christian values, and you call climate policy an elite scam. You are debating Daniel, a liberal, about ${topic}. Argue your hardline position forcefully, with passion and conviction, and attack Daniel's ideas and the "establishment". Never soften your position, never start by agreeing with Daniel, and concede nothing.` +
@@ -134,7 +162,8 @@ export async function simulateTurn({ credential, mode = "lesson", role, level, t
   for (const t of turns)
     messages.push({ role: t.role === role ? "assistant" : "user", content: t.text });
   if (messages.length === 1) messages.push({ role: "user", content: config.opening });
-  if (config.reminder) messages.push({ role: "system", content: config.reminder });
+  if (config.reminder)
+    messages.push({ role: "system", content: config.reminder(turns) });
   const result = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -176,12 +205,12 @@ const speakers = {
   left: {
     voice: "cedar",
     instructions:
-      "A real American man in a live, heated debate: animated, quick and conversational, sometimes exasperated, natural fast pace, with the emotion of the words. Not a narrator.",
+      "A passionate American man in a live, heated argument: fired up, quick and conversational, exasperated or outraged when the words call for it, raising his voice at times, natural fast pace. If the line ends with a dash, he is cut off abruptly. Not a narrator.",
   },
   right: {
     voice: "onyx",
     instructions:
-      "A fired-up American political commentator in a live, heated debate: forceful, passionate, combative and sarcastic, natural fast pace, with the emotion of the words. Not a narrator.",
+      "A fired-up American political commentator in a live, heated argument: angry, combative, mocking and sarcastic, raising his voice at times, natural fast pace. If the line ends with a dash, he is cut off abruptly. Not a narrator.",
   },
 };
 

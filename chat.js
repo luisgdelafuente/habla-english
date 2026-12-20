@@ -77,6 +77,23 @@ async function openChat() {
     { once: true },
   );
 }
+// Bluetooth headsets and some sound cards go to sleep between sentences and
+// clip the first word when they wake up. An inaudible tone keeps them awake.
+function keepAudioAwake() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(),
+      osc = ctx.createOscillator(),
+      gain = ctx.createGain();
+    osc.frequency.value = 30;
+    gain.gain.value = 0.002;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    ctx.resume();
+    return () => ctx.close();
+  } catch {
+    return () => {};
+  }
+}
 function closeChat() {
   if (!chat) return;
   const old = chat;
@@ -84,6 +101,7 @@ function closeChat() {
   old.stream?.getTracks().forEach((t) => t.stop());
   old.pc?.close();
   old.audio?.pause();
+  old.wake?.();
   $("#settings").disabled = false;
 }
 function endChat() {
@@ -126,7 +144,7 @@ async function beginChat(live) {
   if (input) input.value = "";
   dialog.close();
   $("#settings").disabled = true;
-  const c = (chat = { live, count: 0 });
+  const c = (chat = { live, count: 0, wake: keepAudioAwake() });
   session = 0;
   paused = false;
   active = !live;
@@ -358,7 +376,13 @@ async function beginSimulation(mode) {
   audio.src =
     "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
   audio.play().catch(() => {});
-  const c = (chat = { sim: mode, audio, history: [], paused: false });
+  const c = (chat = {
+    sim: mode,
+    audio,
+    history: [],
+    paused: false,
+    wake: keepAudioAwake(),
+  });
   session = 0;
   paused = false;
   active = false;
