@@ -32,6 +32,10 @@ For a single test call without a configured server key, use Conversación libre 
 
 Run `npm test` with Node.js 22+ to check the server without using OpenAI credits. For a manual test launch `npm start`, open http://localhost:3000 in a separate Chrome tab, select **Conversación libre**, then select **Voz en directo**. With no configured key, an empty submission should focus the key field and display a prompt. Enter a funded API key only for a real call. Accept microphone access, talk to Mia, then select **Terminar**. If an embedded preview blocks microphone access, open the URL directly in the browser.
 
+## Simulation
+
+**Empezar a hablar → Ver una simulación** plays a conversation between Lucía, an AI student at the selected level who makes typical Spanish-speaker mistakes, and Mia, using the same teacher instructions as live voice. It runs turn by turn: `/simulate` writes the next line (gpt-5.4-mini) and `/speak` voices it (gpt-4o-mini-tts, a different voice for each speaker). The next line is prepared while the current one plays. A simulation stops after 16 lines, or when you tap Terminar. It needs `OPENAI_API_KEY` on the server, and is billed to that key.
+
 ## Deploy to Netlify
 
 `netlify.toml` publishes only the browser files (to `dist/`) and runs `/voice` as a Netlify Function (`netlify/functions/voice.mjs`). The function shares its OpenAI call with `server.mjs` through `voice-session.mjs`.
