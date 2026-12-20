@@ -34,7 +34,11 @@ Run `npm test` with Node.js 22+ to check the server without using OpenAI credits
 
 ## Simulation
 
-**Empezar a hablar → Ver una simulación** plays a conversation between Lucía, an AI student at the selected level who makes typical Spanish-speaker mistakes, and Mia, using the same teacher instructions as live voice. It runs turn by turn: `/simulate` writes the next line (gpt-5.4-mini) and `/speak` voices it (gpt-4o-mini-tts, a different voice for each speaker). The next line is prepared while the current one plays. A simulation stops after 16 lines, or when you tap Terminar. It needs `OPENAI_API_KEY` on the server, and is billed to that key.
+**Empezar a hablar → Ver una simulación** plays a conversation between Lucía, an AI student at the selected level who makes typical Spanish-speaker mistakes, and Mia, using the same teacher instructions as live voice. It runs turn by turn: `/simulate` writes the next line (gpt-5.4-mini) and `/speak` voices it (gpt-4o-mini-tts, a different voice for each speaker). The next line is prepared while the current one plays. A simulation stops after 20 lines, or when you tap Terminar.
+
+**Ver un debate** uses the same engine for a debate between Daniel (liberal, moderate left) and Victor (hard-right nationalist), both fictional, on a random political topic. They speak English pitched to the selected level, and stay within televised-debate rules: no slurs, dehumanizing language, invented statistics or real politicians. It stops after 12 lines.
+
+In live voice and the lesson simulation, Mia asks for every correction to be repeated, and keeps asking until the sentence is acceptable. It needs `OPENAI_API_KEY` on the server, and is billed to that key.
 
 ## Deploy to Netlify
 

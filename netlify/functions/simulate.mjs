@@ -26,7 +26,7 @@ export default async (req) => {
   if (new URL(req.url).pathname === "/simulate") {
     const result = await simulateTurn(args);
     if (result.status !== 200) return fail(result.status);
-    return Response.json({ text: result.text }, { headers });
+    return Response.json({ text: result.text, topic: result.topic }, { headers });
   }
   const result = await speakText(args);
   if (result.status !== 200) return fail(result.status);

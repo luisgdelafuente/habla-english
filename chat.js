@@ -1,5 +1,5 @@
 async function openChat() {
-  dialog.innerHTML = `<div class="row"><h2>Empezar a hablar</h2><button aria-label="Cerrar" onclick="dialog.close()">${icon("x")}</button></div><p style="margin-top:18px">Habla de cualquier tema con Mia. Recibe sugerencias de pronunciación, vocabulario y gramática. La voz en directo envía audio a OpenAI.</p><button id="live" class="primary" disabled onclick="beginChat(true)">${icon("mic")} Voz en directo</button><p id="availability" role="status">Comprobando conexión…</p><button class="retry" onclick="beginChat(false)">${icon("message-circle")} Practicar con guía</button><button id="sim" class="retry" disabled onclick="beginSimulation()">${icon("users")} Ver una simulación</button><p>La guía usa preguntas preparadas y corrige algunas expresiones por escrito. No evalúa la pronunciación. El navegador puede enviar audio a su servicio de voz.</p>`;
+  dialog.innerHTML = `<div class="row"><h2>Empezar a hablar</h2><button aria-label="Cerrar" onclick="dialog.close()">${icon("x")}</button></div><p style="margin-top:18px">Habla de cualquier tema con Mia. Recibe sugerencias de pronunciación, vocabulario y gramática. La voz en directo envía audio a OpenAI.</p><button id="live" class="primary" disabled onclick="beginChat(true)">${icon("mic")} Voz en directo</button><p id="availability" role="status">Comprobando conexión…</p><button class="retry" onclick="beginChat(false)">${icon("message-circle")} Practicar con guía</button><button id="sim" class="retry" disabled onclick="beginSimulation('lesson')">${icon("users")} Ver una simulación</button><button id="debate" class="retry" disabled onclick="beginSimulation('debate')">${icon("globe")} Ver un debate</button><p>La guía usa preguntas preparadas y corrige algunas expresiones por escrito. No evalúa la pronunciación. El navegador puede enviar audio a su servicio de voz.</p>`;
   dialog.showModal();
   const liveButton = $("#live");
   let enabled = false,
@@ -16,7 +16,7 @@ async function openChat() {
   }
   if ($("#live") !== liveButton || !dialog.open) return;
   $("#availability").textContent = "";
-  $("#sim").disabled = !enabled;
+  $("#sim").disabled = $("#debate").disabled = !enabled;
   if (document.featurePolicy?.allowsFeature("microphone") === false) {
     $("#availability").textContent =
       "La vista previa bloquea el micrófono. Usa «Open in browser» para abrir Habla en una pestaña independiente.";
@@ -92,7 +92,7 @@ function endChat() {
   header();
   $(".session").innerHTML =
     (sim
-      ? "<h2>Simulación terminada</h2>"
+      ? "<h2>" + (sim === "debate" ? "Debate terminado" : "Simulación terminada") + "</h2>"
       : "<h2>Conversación terminada</h2><p>" + time(session) + " de práctica</p>") +
     $(".transcript").outerHTML +
     '<button class="primary" onclick="render()">Volver a hoy</button>';
@@ -331,7 +331,25 @@ function discuss(s) {
 window.onpagehide = stop;
 
 // ---- Simulation: an AI student (Lucía) talks with Mia, with voices ----
-async function beginSimulation() {
+const simulations = {
+  lesson: {
+    tag: "Simulación",
+    title: "Lucía habla con Mia",
+    roles: ["teacher", "student"],
+    names: { teacher: "Mia", student: "Lucía" },
+    turns: 20,
+  },
+  debate: {
+    tag: "Debate",
+    title: "Daniel vs. Victor",
+    roles: () => (Math.random() < 0.5 ? ["left", "right"] : ["right", "left"]),
+    names: { left: "Daniel", right: "Victor" },
+    turns: 12,
+  },
+};
+async function beginSimulation(mode) {
+  const sim = simulations[mode],
+    roles = typeof sim.roles === "function" ? sim.roles() : sim.roles;
   dialog.close();
   $("#settings").disabled = true;
   // One audio element, unlocked during the click so later turns can autoplay (iOS).
@@ -339,14 +357,14 @@ async function beginSimulation() {
   audio.src =
     "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
   audio.play().catch(() => {});
-  const c = (chat = { sim: true, audio, history: [], paused: false });
+  const c = (chat = { sim: mode, audio, history: [], paused: false });
   session = 0;
   paused = false;
   active = false;
   const level = Math.floor(data.id / 4),
     topic = Math.floor(Math.random() * 8),
-    turns = 16;
-  main.innerHTML = `<section class="session chat"><div class="row"><span></span><b>Simulación · ${levels[level].slice(0, 2)}</b><span></span></div><img src="mia.svg" alt="Mia"><h2>Lucía habla con Mia</h2><div class="transcript" aria-live="polite"></div><p id="status" role="status">Preparando la conversación…</p><div class="chat-actions"><button id="mute" class="primary">Pausar</button><button class="primary end" onclick="endChat()">Terminar</button></div></section>`;
+    turns = sim.turns;
+  main.innerHTML = `<section class="session chat"><div class="row"><span></span><b>${sim.tag} · ${levels[level].slice(0, 2)}</b><span></span></div><img src="mia.svg" alt="Mia"><h2>${sim.title}</h2><p id="topic"></p><div class="transcript" aria-live="polite"></div><p id="status" role="status">Preparando la conversación…</p><div class="chat-actions"><button id="mute" class="primary">Pausar</button><button class="primary end" onclick="endChat()">Terminar</button></div></section>`;
   fitHeader();
   const status = (text) => chat === c && ($("#status").textContent = text);
   $("#mute").onclick = () => {
@@ -373,9 +391,11 @@ async function beginSimulation() {
     });
   // Fetch one line's text, then its voice.
   const nextLine = async (role) => {
-    const { text } = await (
-      await post("/simulate", { role, level, topic, history: c.history })
+    const { text, topic: subject } = await (
+      await post("/simulate", { mode, role, level, topic, history: c.history })
     ).json();
+    if (chat === c && !c.topic && mode === "debate")
+      $("#topic").textContent = "Tema · " + (c.topic = subject);
     const blob = await (await post("/speak", { role, text })).blob();
     return { role, text, url: URL.createObjectURL(blob) };
   };
@@ -394,7 +414,7 @@ async function beginSimulation() {
       if (!c.paused) audio.play().catch(resolve);
     });
   try {
-    let role = "teacher",
+    let role = roles[0],
       pending = nextLine(role);
     for (let turn = 0; turn < turns; turn++) {
       const line = await pending;
@@ -402,13 +422,13 @@ async function beginSimulation() {
       await waitResume();
       if (chat !== c) return;
       c.history.push({ role: line.role, text: line.text });
-      const student = line.role === "student";
-      logLine(line.text, student, student ? "Lucía" : "Mia");
+      const second = line.role === roles[1];
+      logLine(line.text, second, sim.names[line.role]);
       // Prepare the next line while this one is playing.
-      role = student ? "teacher" : "student";
+      role = second ? roles[0] : roles[1];
       pending = turn < turns - 1 ? nextLine(role) : null;
       pending?.catch(() => {});
-      c.speaking = student ? "Lucía está hablando…" : "Mia está hablando…";
+      c.speaking = sim.names[line.role] + " está hablando…";
       status(c.speaking);
       await play(line.url);
       URL.revokeObjectURL(line.url);

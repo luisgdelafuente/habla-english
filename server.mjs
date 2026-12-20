@@ -84,7 +84,7 @@ http
           const result = await simulateTurn(args);
           if (result.status !== 200) return fail(result.status);
           res.setHeader("Content-Type", "application/json");
-          return res.end(JSON.stringify({ text: result.text }));
+          return res.end(JSON.stringify({ text: result.text, topic: result.topic }));
         }
         const result = await speakText(args);
         if (result.status !== 200) return fail(result.status);

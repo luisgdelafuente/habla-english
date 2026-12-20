@@ -847,3 +847,12 @@ aside {
   height: 20px;
 }
 }
+#topic {
+  margin: 2px auto 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #b24a1b;
+}
+#topic:empty {
+  display: none;
+}
