@@ -79,8 +79,8 @@ const studentInstructions = (cefr, topic) =>
   `You are Lucía, a Spanish woman from Madrid learning American English at CEFR level ${cefr}. You are in a spoken conversation with your English teacher Mia. You'd like to talk about ${topic}. Speak only English, like a real learner at ${cefr}: keep to 1-2 short sentences, use vocabulary and grammar typical of that level, and make realistic mistakes Spanish speakers make (for example "I have 30 years", "depend of", "I am agree", missing subjects like "Is very good", "people is", false friends like "actually" or "constipated", "make a photo"). Make about one mistake per normal reply, never point out your own mistakes, and don't make them in an obviously deliberate way. When Mia asks you to repeat a corrected sentence, say just that sentence: on your first try you sometimes still get a small part wrong (about half the time), and on later tries you get it right. Otherwise react naturally, share personal details, and ask Mia a question now and then.` +
   plain;
 
-const debateRules = (cefr) =>
-  ` This is a televised debate for English learners: speak in 2-4 sentences of clear spoken American English that a CEFR ${cefr} learner can follow, avoiding rare words. Respond directly to your opponent's last point before adding your own. Argue firmly about policies, institutions and ideas; never use slurs, dehumanizing language, threats or attacks on people for their race, ethnicity, religion, nationality, gender or sexuality. Do not invent precise statistics or quotes, and do not mention real politicians by name.` +
+const debateRules =
+  " This is a live, unscripted debate between two real people, like a heated podcast or cable-news segment. Talk like a native speaker in real conversation, not like a speech: contractions, natural rhythm, short punchy turns: most turns 10-40 words, never more than 50, sometimes just a few words; real people don't make speeches, they trade quick jabs, reactions and interjections (\"Oh, come on.\", \"No, no, hold on.\", \"That's not what I said.\"), cutting in on the other person's point, using their name, emotion, sarcasm and humor where it fits. Respond to what was just said, don't repeat yourself, and keep the argument moving to new angles. Argue hard about policies, institutions and ideas; never use slurs, dehumanizing language, threats or attacks on people for their race, ethnicity, religion, nationality, gender or sexuality. Do not invent precise statistics or quotes, and do not mention real politicians by name." +
   plain;
 
 const modes = {
@@ -97,14 +97,16 @@ const modes = {
   },
   debate: {
     topics: debateTopics,
-    opening: "(The moderator opens the debate. You speak first: state your position.)",
+    opening: "(You're live. The host has just introduced the topic and turned to you first.)",
+    reminder:
+      "Your next turn: a quick spoken reply of 1-3 short sentences, under 40 words. React to the last thing said.",
     roles: {
       left: (cefr, topic) =>
         `You are Daniel, a liberal, moderate-left American: you believe in a strong social safety net, regulated markets, climate action, civil rights and practical compromise. You are debating Victor, a hard-right commentator, about ${topic}. Defend your views with reasons and concrete everyday examples, and push back on Victor's arguments calmly and confidently. Don't start your replies by agreeing with him; concede a point only when it is genuinely fair, and then say clearly where you still disagree.` +
-        debateRules(cefr),
+        debateRules,
       right: (cefr, topic) =>
         `You are Victor, a far-right nationalist American commentator with hardline views: you want an immediate halt to immigration and large-scale deportations, the end of birthright citizenship, "America first" in everything, withdrawal from international agreements and organizations, much harsher punishments for crime, gutting the welfare state and most taxes, rolling back progressive social policies in the name of traditional family and Christian values, and you call climate policy an elite scam. You are debating Daniel, a liberal, about ${topic}. Argue your hardline position forcefully, with passion and conviction, and attack Daniel's ideas and the "establishment". Never soften your position, never start by agreeing with Daniel, and concede nothing.` +
-        debateRules(cefr),
+        debateRules,
     },
   },
 };
@@ -122,7 +124,7 @@ export async function simulateTurn({ credential, mode = "lesson", role, level, t
       (t) =>
         Object.hasOwn(config.roles, t?.role) &&
         typeof t.text === "string" &&
-        t.text.length <= 800,
+        t.text.length <= 1500,
     )
   )
     return { status: 400 };
@@ -132,6 +134,7 @@ export async function simulateTurn({ credential, mode = "lesson", role, level, t
   for (const t of turns)
     messages.push({ role: t.role === role ? "assistant" : "user", content: t.text });
   if (messages.length === 1) messages.push({ role: "user", content: config.opening });
+  if (config.reminder) messages.push({ role: "system", content: config.reminder });
   const result = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -141,7 +144,7 @@ export async function simulateTurn({ credential, mode = "lesson", role, level, t
     body: JSON.stringify({
       model: "gpt-5.4-mini",
       reasoning_effort: "none",
-      max_completion_tokens: 260,
+      max_completion_tokens: mode === "debate" ? 120 : 260,
       messages,
     }),
     redirect: "error",
@@ -149,7 +152,13 @@ export async function simulateTurn({ credential, mode = "lesson", role, level, t
   });
   if (!result.ok)
     return { status: [401, 403, 429].includes(result.status) ? result.status : 502 };
-  const text = (await result.json()).choices?.[0]?.message?.content?.trim();
+  const choice = (await result.json()).choices?.[0];
+  let text = choice?.message?.content?.trim();
+  // If the reply hit the length cap, end it at the last full sentence.
+  if (text && choice.finish_reason === "length") {
+    const end = Math.max(...[".", "!", "?"].map((p) => text.lastIndexOf(p)));
+    if (end > 0) text = text.slice(0, end + 1);
+  }
   return text ? { status: 200, text, topic: subject } : { status: 502 };
 }
 
@@ -167,12 +176,12 @@ const speakers = {
   left: {
     voice: "cedar",
     instructions:
-      "A calm, reasonable American debater. Clear and measured, at a moderate pace.",
+      "A real American man in a live, heated debate: animated, quick and conversational, sometimes exasperated, natural fast pace, with the emotion of the words. Not a narrator.",
   },
   right: {
     voice: "onyx",
     instructions:
-      "A forceful, confident American TV commentator. Energetic and assertive, but clear, at a moderate pace.",
+      "A fired-up American political commentator in a live, heated debate: forceful, passionate, combative and sarcastic, natural fast pace, with the emotion of the words. Not a narrator.",
   },
 };
 
@@ -181,7 +190,7 @@ export async function speakText({ credential, role, text }) {
   if (typeof credential !== "string" || !keyPattern.test(credential))
     return { status: 401 };
   const speaker = Object.hasOwn(speakers, role) ? speakers[role] : null;
-  if (!speaker || typeof text !== "string" || !text.trim() || text.length > 800)
+  if (!speaker || typeof text !== "string" || !text.trim() || text.length > 1500)
     return { status: 400 };
   const result = await fetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",

@@ -340,11 +340,12 @@ const simulations = {
     turns: 20,
   },
   debate: {
-    tag: "Debate",
+    tag: "Debate en directo",
     title: "Daniel vs. Victor",
+    noLevel: true,
     roles: () => (Math.random() < 0.5 ? ["left", "right"] : ["right", "left"]),
     names: { left: "Daniel", right: "Victor" },
-    turns: 12,
+    turns: 200, // keeps going until Terminar
   },
 };
 async function beginSimulation(mode) {
@@ -364,7 +365,7 @@ async function beginSimulation(mode) {
   const level = Math.floor(data.id / 4),
     topic = Math.floor(Math.random() * 8),
     turns = sim.turns;
-  main.innerHTML = `<section class="session chat"><div class="row"><span></span><b>${sim.tag} · ${levels[level].slice(0, 2)}</b><span></span></div><img src="mia.svg" alt="Mia"><h2>${sim.title}</h2><p id="topic"></p><div class="transcript" aria-live="polite"></div><p id="status" role="status">Preparando la conversación…</p><div class="chat-actions"><button id="mute" class="primary">Pausar</button><button class="primary end" onclick="endChat()">Terminar</button></div></section>`;
+  main.innerHTML = `<section class="session chat"><div class="row"><span></span><b>${sim.tag}${sim.noLevel ? "" : " · " + levels[level].slice(0, 2)}</b><span></span></div><img src="mia.svg" alt="Mia"><h2>${sim.title}</h2><p id="topic"></p><div class="transcript" aria-live="polite"></div><p id="status" role="status">Preparando la conversación…</p><div class="chat-actions"><button id="mute" class="primary">Pausar</button><button class="primary end" onclick="endChat()">Terminar</button></div></section>`;
   fitHeader();
   const status = (text) => chat === c && ($("#status").textContent = text);
   $("#mute").onclick = () => {
